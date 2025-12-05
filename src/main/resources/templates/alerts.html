@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Notifier — Alerts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #F5E6C5, #EFCB8D, #B7D6F5);
+      background-size: 200% 200%;
+      animation: gradientShift 16s ease-in-out infinite;
+      display: flex;
+      justify-content: center;
+      align-items: start;
+      color: #333;
+      transition: all 0.3s ease;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      padding: 2rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #444;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      text-align: center;
+      color: #666;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      padding: 1.8rem;
+      margin-bottom: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: scale(1.015);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    h2 {
+      font-weight: 500;
+      margin-bottom: 1rem;
+      color: #2a2a2a;
+    }
+
+    .form-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .form-fields {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    input {
+      display: block;
+      margin-top: 0.4rem;
+      padding: 0.6rem 1rem;
+      width: 80%;
+      border: none;
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      box-shadow: 0 0 0 2px #FFD36E;
+      transform: scale(1.02);
+    }
+
+    /* Calendar box smaller */
+    .calendar-box {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      padding: 0.6rem;
+      text-align: center;
+      width: 180px;
+    }
+
+    .calendar-header {
+      font-weight: 500;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.15rem;
+      font-size: 0.75rem;
+    }
+
+    .calendar-grid div {
+      padding: 0.3rem;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .calendar-grid div:hover {
+      background: #FFD36E;
+      cursor: pointer;
+    }
+
+    .calendar-day {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, #FFD36E, #F6B73C);
+      border: none;
+      color: #333;
+      padding: 0.6rem 1.4rem;
+      border-radius: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(255, 198, 85, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: skewX(-25deg);
+      transition: left 0.6s ease;
+    }
+
+    .btn:hover::after {
+      left: 130%;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(255, 198, 85, 0.45);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(255, 198, 85, 0.25);
+    }
+
+    .btn.small {
+      padding: 0.4rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    th, td {
+      padding: 0.8rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .icon {
+      font-size: 1.1rem;
+      margin-right: 0.3rem;
+    }
+
+    .alert-row {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .alert-row:hover {
+      transform: scale(1.01);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (max-width: 700px) {
+      .form-flex {
+        flex-direction: column;
+        align-items: center;
+      }
+      .calendar-box {
+        margin-top: 1rem;
+      }
+      input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Weather Notifier</h1>
+    <p class="tagline">Stay ahead of every cloud.</p>
+
+    <section class="card">
+      <h2>Create new alert</h2>
+      <div class="form-flex">
+        <div class="form-fields">
+          <form th:action="@{/alerts}" method="post" th:object="${newAlert}">
+            <label>City:
+              <input type="text" th:field="*{city}" required />
+            </label>
+            <label>Threshold (°C):
+              <input type="number" step="0.1" th:field="*{thresholdTempC}" required />
+            </label>
+            <button type="submit" class="btn">Add Alert</button>
+          </form>
+        </div>
+
+        <!-- Mini Calendar -->
+        <div class="calendar-box">
+          <div class="calendar-header" id="monthYear"></div>
+          <div class="calendar-grid" id="calendarDays"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Existing alerts</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>City</th><th>Threshold (°C)</th><th>Enabled</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${alerts}" class="alert-row">
+            <td th:text="${a.id}">1</td>
+            <td><span class="icon">🌤️</span> <span th:text="${a.city}">City</span></td>
+            <td th:text="${a.thresholdTempC}">25.0</td>
+            <td th:text="${a.enabled}">true</td>
+            <td>
+              <form th:action="@{/alerts/{id}/toggle(id=${a.id})}" method="post" style="display:inline">
+                <button type="submit" class="btn small">Toggle</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const monthYear = document.getElementById("monthYear");
+    const calendarDays = document.getElementById("calendarDays");
+
+    const now = new Date();
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+
+    monthYear.textContent = `${monthNames[month]} ${year}`;
+
+    const daysOfWeek = ["S", "M", "T", "W", "T", "F", "S"];
+    daysOfWeek.forEach(day => {
+      const div = document.createElement("div");
+      div.textContent = day;
+      div.classList.add("calendar-day");
+      calendarDays.appendChild(div);
+    });
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      calendarDays.appendChild(empty);
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const dateDiv = document.createElement("div");
+      dateDiv.textContent = d;
+      if (d === now.getDate()) {
+        dateDiv.style.background = "#FFD36E";
+        dateDiv.style.borderRadius = "6px";
+        dateDiv.style.fontWeight = "600";
+      }
+      calendarDays.appendChild(dateDiv);
+    }
+  </script>
+</body>
+</html>
